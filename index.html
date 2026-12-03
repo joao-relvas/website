@@ -7,7 +7,7 @@
 <title>João Relvas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=JetBrains+Mono:wght@400;500&family=Fraunces:ital,wght@1,300..900&family=Space+Mono&family=Krona+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Fraunces:ital,wght@1,300..900&family=Space+Mono&family=Krona+One&display=swap" rel="stylesheet">
 <style>
   :root { --h-font: "Krona One", sans-serif; --h-w: 400; --h-s: normal; --h-k: .75; --h-ls: -.03em; --mono: "Space Mono", monospace; --pad: 28px; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -44,7 +44,7 @@
   html.no-gl { background: radial-gradient(120% 90% at 75% 12%, #3b2f33 0%, #12100f 55%, #000 100%) fixed; }
   html.no-gl body { background: transparent; }
   html.no-gl canvas, html.no-gl #colour { display: none; }
-  .bar { position: absolute; left: 0; bottom: 0; height: 2px; background: currentColor; width: 0; }
+  .bar { position: absolute; left: 0; bottom: 0; height: 2px; background: currentColor; width: 100%; transform: scaleX(0); transform-origin: 0 50%; }
 
   /* scenes: stacked, cross-faded by scroll (see script) */
   .scene { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform; }
@@ -65,7 +65,6 @@
   .hero .ch { transform: none !important; opacity: 1 !important; animation: none !important; }
   .hero .name { filter: url(#gi1); } .hero .quote { filter: url(#gi2); }
   .hero .w { display: inline-block; white-space: nowrap; }
-  .hero .ch.v { font-variation-settings: "wght" var(--w, 900); transition: font-variation-settings .15s; }   /* weight follows the cursor (see script) */
   .hero .src { margin-top: 1.6vh; opacity: 0; transition: opacity .8s .5s; } .ready .hero .src { opacity: .85; }
   .hero .name { display: flex; align-items: baseline; gap: .22em; line-height: .86; }
   .hero .nm1 { font-family: "Fraunces", serif; font-style: italic; font-weight: 800; font-size: .95em; line-height: .86; letter-spacing: -.02em; }
@@ -332,27 +331,6 @@ document.querySelectorAll('[data-split]').forEach((el) => {
   el.innerHTML = el.textContent.split(' ').map((w) => `<span class="w">${[...w].map((c) => `<span class="ch" style="--i:${k++}">${c}</span>`).join('')}</span>`).join(' ');
 });
 
-/* ---------- hero letters get lighter near the cursor (like the thermal model) ---------- */
-// only the sans-serif letters can change weight (Fraunces italic is fixed at 800)
-const vchars = [...document.querySelectorAll('.hero .ch')].filter((c) => getComputedStyle(c).fontFamily.includes('Inter')).map((c) => {
-  c.classList.add('v'); return { c, base: +getComputedStyle(c).fontWeight || 900 };
-});
-let mx = -999, my = -999;
-addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; });
-document.documentElement.addEventListener('mouseleave', () => { mx = my = -999; });
-const heroEl = document.querySelector('.hero');
-function weightLoop() {
-  if (!reduceMotion && +heroEl.style.opacity > .05) {
-    const ws = vchars.map(({ c, base }) => {              // read all first, then write (no layout thrash)
-      const r = c.getBoundingClientRect();
-      const d = Math.hypot(r.left + r.width / 2 - mx, r.top + r.height / 2 - my);
-      return Math.round(120 + (base - 120) * Math.min(1, Math.max(0, (d - 40) / 520)));
-    });
-    vchars.forEach(({ c }, i) => c.style.setProperty('--w', ws[i]));
-  }
-  requestAnimationFrame(weightLoop);
-}
-
 /* ---------- shader: grain v2 look, driven by scroll "keyframes" (always monochrome) ---------- */
 const s = Shader(document.getElementById('c'), `
 uniform float u_zoom, u_warp, u_ht, u_inv, u_seed, u_drift, u_calm, u_dim, u_col;
@@ -405,7 +383,7 @@ void main(){
   vec3 col = mix(vec3(g) * vec3(.92, .97, .94), plasma(clamp(g, 0., 1.)), u_col);
   col *= 1. - .5 * dot(uv - .5, uv - .5);
   gl_FragColor = vec4(col, 1.);
-}`, { uniforms: { u_zoom: 1, u_warp: .28, u_ht: 0, u_inv: 0, u_seed: 0, u_drift: 0, u_calm: 0, u_dim: 1, u_col: 0 }, dpr: 1.25, ease: .08 });
+}`, { uniforms: { u_zoom: 1, u_warp: .28, u_ht: 0, u_inv: 0, u_seed: 0, u_drift: 0, u_calm: 0, u_dim: 1, u_col: 0 }, dpr: 1, ease: .08 });
 
 // one keyframe per scene
 const KF = [   // same order as the sections in the HTML
@@ -456,9 +434,8 @@ let colour = false;
 const cbtn = document.getElementById('colour');
 cbtn.addEventListener('click', () => { colour = !colour; document.body.classList.toggle('tinted', colour); cbtn.textContent = colour ? '− Remove colour' : '+ Add colour'; cbtn.setAttribute('aria-pressed', colour); });
 
-weightLoop();
-
 /* ---------- main loop: scroll progress -> everything ---------- */
+let lastCur = -1;
 let pl = 0;                                            // smoothed progress
 function frame() {
   const max = document.documentElement.scrollHeight - innerHeight;
@@ -473,11 +450,16 @@ function frame() {
 
   scenes.forEach((el, i) => {
     const dir = pl < (B[i] + B[i + 1]) / 2 ? 1 : -1;   // enters from below, leaves upward
-    el.style.opacity = vis[i].toFixed(3);
-    el.style.transform = reduceMotion ? 'none' : `translateY(${(1 - vis[i]) * 60 * dir}px) scale(${1 - (1 - vis[i]) * .03})`;
-    el.style.pointerEvents = vis[i] > .5 ? 'auto' : 'none';
-    const off = vis[i] <= .5; if (el.inert !== off) el.inert = off;      // hidden scenes: no tab stops, not read out
-    if (titles[i]) titles[i].style.opacity = vis[i].toFixed(3);
+    const o = vis[i].toFixed(3);
+    if (el._o !== o) {                                  // only touch the DOM when this scene actually changed
+      el._o = o;
+      el.style.opacity = o;
+      el.style.transform = reduceMotion ? 'none' : `translateY(${(1 - vis[i]) * 60 * dir}px) scale(${1 - (1 - vis[i]) * .03})`;
+      el.style.visibility = vis[i] < .002 ? 'hidden' : 'visible';   // fully hidden scenes cost nothing to paint
+      el.style.pointerEvents = vis[i] > .5 ? 'auto' : 'none';
+      const off = vis[i] <= .5; if (el.inert !== off) el.inert = off;      // hidden scenes: no tab stops, not read out
+      if (titles[i]) titles[i].style.opacity = o;
+    }
   });
 
   for (const key of Object.keys(KF[0])) s.to(key, KF.reduce((a, kf, i) => a + kf[key] * vis[i], 0) / tot);
@@ -492,9 +474,12 @@ function frame() {
   const t2 = local(iRes);   words.forEach((el, i) => el.classList.toggle('on', t2 > .08 + (i / words.length) * .72));
   groups.forEach((g, i) => { if (g.length) { const t = local(i); g.forEach((el, j) => el.classList.toggle('on', t > .02 + j * (.34 / g.length))); } });
 
-  label.textContent = String(cur + 1).padStart(2, '0') + ' / ' + scenes[cur].dataset.name;
-  dots.forEach((d, i) => { d.classList.toggle('on', i === cur); if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
-  bar.style.width = (pl * 100) + '%';
+  if (cur !== lastCur) {
+    lastCur = cur;
+    label.textContent = String(cur + 1).padStart(2, '0') + ' / ' + scenes[cur].dataset.name;
+    dots.forEach((d, i) => { d.classList.toggle('on', i === cur); if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+  }
+  bar.style.transform = `scaleX(${pl})`;
   requestAnimationFrame(frame);
 }
 frame();

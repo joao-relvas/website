@@ -57,13 +57,13 @@ float snoise(vec3 v){
   m = m * m;
   return 42. * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
 }
-float fbm(vec3 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++){ s += a * snoise(p); p *= 2.02; a *= .5; } return s; }
+float fbm(vec3 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++){ s += a * snoise(p); p *= 2.02; a *= .5; } return s; }
 mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 `;
 
   window.Shader = function (canvas, frag, opts) {
     opts = opts || {};
-    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false });
     if (!gl) { document.documentElement.classList.add('no-gl'); return { uniforms: {}, to() {} }; }
 
     function compile(type, src) {
