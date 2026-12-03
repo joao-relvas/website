@@ -424,7 +424,38 @@ const label = document.getElementById('label'), bar = document.getElementById('b
 
 nav.innerHTML = scenes.map((el, i) => `<a href="#" data-i="${i}"><span>${el.dataset.name}</span><i></i></a>`).join('');
 const dots = [...nav.children];
-const goto = (i) => scrollTo({ top: (B[i] + (i ? W + .002 : 0)) * (document.documentElement.scrollHeight - innerHeight), behavior: 'smooth' });
+/* ---------- snap: scrolling jumps between "pages" (a page = a scene, or one project / the research list) ---------- */
+const LOCAL = { Intro: [0], Projects: [.125, .375, .625, .875], Research: [.85] };   // where inside a scene each stop sits (default .65 = everything revealed)
+const stops = scenes.flatMap((sc, i) => (LOCAL[sc.dataset.name] || [.65]).map((l) => ({ i, p: B[i] + l * (B[i + 1] - B[i]) })));
+const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
+const nearest = () => { const p = scrollY / (maxScroll() || 1); let b = 0; stops.forEach((st, k) => { if (Math.abs(st.p - p) < Math.abs(stops[b].p - p)) b = k; }); return b; };
+let snapping = false, lockUntil = 0;
+function snapTo(k) {
+  k = Math.max(0, Math.min(stops.length - 1, k));
+  const from = scrollY, to = Math.round(stops[k].p * maxScroll());
+  if (Math.abs(to - from) < 2) return;
+  if (reduceMotion) { scrollTo(0, to); return; }
+  const t0 = performance.now(), D = 750; snapping = true;
+  (function step(now) {
+    const t = Math.min(1, (now - t0) / D), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    scrollTo(0, from + (to - from) * e);
+    if (t < 1) requestAnimationFrame(step); else { snapping = false; lockUntil = performance.now() + 300; }
+  })(t0);
+}
+const goto = (i) => snapTo(stops.findIndex((st) => st.i === i));
+addEventListener('wheel', (e) => {
+  if (e.ctrlKey) return;                                   // pinch-zoom
+  e.preventDefault();
+  if (snapping || performance.now() < lockUntil || Math.abs(e.deltaY) < 4) return;
+  snapTo(nearest() + (e.deltaY > 0 ? 1 : -1));
+}, { passive: false });
+addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const d = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (d) { e.preventDefault(); if (!snapping) snapTo(nearest() + d); }
+  else if (e.key === 'Home') { e.preventDefault(); snapTo(0); } else if (e.key === 'End') { e.preventDefault(); snapTo(stops.length - 1); }
+});
+let idle; addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => { if (!snapping) snapTo(nearest()); }, 140); }, { passive: true });   // touch / scrollbar drag: settle on the closest page
 dots.forEach((d, i) => d.addEventListener('click', (e) => { e.preventDefault(); goto(i); }));
 document.getElementById('skip').addEventListener('click', (e) => { e.preventDefault(); goto(N - 1); });
 document.getElementById('home').addEventListener('click', (e) => { e.preventDefault(); goto(0); });
