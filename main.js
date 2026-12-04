@@ -133,3 +133,20 @@ const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: 
 const tick = () => { clock.textContent = 'Lisbon ' + fmt.format(new Date()); };
 tick(); setInterval(tick, 1000);
 document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ---------- email: copy to clipboard instead of opening a mail app ---------- */
+document.querySelectorAll('[data-copy]').forEach((el) => {
+  const label = el.querySelector('.mask > span') || el, original = label.textContent;
+  let timer;
+  el.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const text = el.dataset.copy;
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const t = Object.assign(document.createElement('textarea'), { value: text });
+      t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+    }
+    label.textContent = 'Copied ✓';
+    clearTimeout(timer); timer = setTimeout(() => { label.textContent = original; }, 1800);
+  });
+});

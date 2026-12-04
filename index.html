@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="João Relvas — Informatics and Computer Engineering student at Instituto Superior Técnico and developer, Lisbon.">
+<meta name="description" content="João Relvas - Informatics and Computer Engineering student at Instituto Superior Técnico and developer, Lisbon.">
 <title>João Relvas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,12 +53,13 @@
   .wrap { max-width: 1180px; }
 
   /* ── hero ── */
-  .hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 90px; padding-bottom: 90px; }
-  .name { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .22em; font-size: clamp(64px, min(12.5vw, 20vh), 220px); line-height: .86; }
+  .hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: max(110px, 14vh); padding-bottom: 48px; }
+  .name { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .22em; font-size: clamp(64px, min(12.5vw, 25vh), 220px); position: relative; line-height: .86; }
   .name { filter: url(#gi1); }
+  .nm0 { position: absolute; left: .2em; bottom: calc(100% + 1.2em); font: 400 clamp(11px, min(1.05vw, 1.9vh), 16px)/1 var(--mono); letter-spacing: .32em; text-transform: uppercase; white-space: nowrap; opacity: .75; }
   .nm1 { font: italic 800 .95em/.9 "Fraunces", serif; letter-spacing: -.02em; padding-right: .04em; }
   .nm2 { font: 900 1em/.9 "Inter Tight"; letter-spacing: -.055em; }
-  .role { font: 500 clamp(20px, min(2.3vw, 3.5vh), 34px)/1.2 "Inter Tight"; letter-spacing: -.02em; margin-top: 3.5vh; max-width: 26ch; }
+  .role { font: 500 clamp(20px, min(2.3vw, 4.6vh), 34px)/1.2 "Inter Tight"; letter-spacing: -.02em; margin-top: 3.5vh; max-width: 34ch; }
   .role em { font: italic 600 1.04em "Fraunces", serif; }
   .ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4.5vh; }
   .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border: 1px solid currentColor; text-decoration: none; font: 400 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; transition: background .25s, color .25s; }
@@ -67,7 +68,8 @@
   body.tinted .btn.solid, body.tinted .btn:hover { background: #f6ece0; color: #3a0f55; }
   body.tinted .btn.solid:hover { background: transparent; color: #f6ece0; }
   .quote { max-width: 420px; }
-  .base { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4vh 48px; margin-top: 6vh; }
+  .base { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(16px, 2.6vh, 26px); margin-top: 5.5vh; }
+  .quote .q2 { font: 600 .94em/1.3 "Inter Tight"; letter-spacing: -.01em; font-style: normal; }
   .quote p { font: italic 500 17px/1.3 "Fraunces", serif; }
   .hint { position: absolute; right: calc(var(--pad) + 70px); bottom: 30px; animation: bob 1.8s ease-in-out infinite; }
   @keyframes bob { 50% { transform: translateY(6px); } }
@@ -202,8 +204,8 @@
 <main class="ink">
   <!-- intro -->
   <section class="hero" id="intro" data-name="Intro" data-kf="0">
-    <h1 class="name" aria-label="João Relvas"><span class="nm1" aria-hidden="true">João</span><span class="nm2" aria-hidden="true">RELVAS</span></h1>
-    <p class="role rv" style="--d:900ms">Informatics &amp; Computer Engineering student at <em>Técnico</em>, and developer building tools for data, sound and physics.</p>
+    <h1 class="name" aria-label="João Vitor Pansani Relvas"><span class="nm0" aria-hidden="true">Pansani Relvas</span><span class="nm1" aria-hidden="true">João</span><span class="nm2" aria-hidden="true">VITOR</span></h1>
+    <p class="role rv" style="--d:900ms">Informatics &amp; Computer Engineering student at <em>Técnico</em>, and developer building tools for data, physics and web applications.</p>
     <div class="ctas rv" style="--d:1100ms">
       <a class="btn solid" href="#projects">See projects ↓</a>
       <a class="btn" href="curriculum_vitae.pdf" download>Download CV ↗</a>
@@ -215,7 +217,7 @@
       <div><span class="mono dim">Studying</span>BSc LEIC, Instituto Superior Técnico</div>
       <div><span class="mono dim">Interested in</span>Quantum computing, GPUs, physics software</div>
     </div>
-    <blockquote class="quote rv" style="--d:1600ms"><p>“There is no dark side of the Moon, really. Matter of fact, it’s all dark.”</p><cite class="mono dim">Pink Floyd, Eclipse, 1973</cite></blockquote>
+    <blockquote class="quote rv" style="--d:1600ms"><p>“There is no dark side of the Moon, really.<br><span class="q2">Matter of fact, it’s all dark.”</span></p><cite class="mono dim">Pink Floyd, Eclipse, 1973</cite></blockquote>
     </div>
     <p class="hint mono" aria-hidden="true">Scroll ↓</p>
   </section>
@@ -309,8 +311,8 @@
       <div><span class="mono dim">Listening to</span>Pigs on the Wing — Pink Floyd</div>
       <div><span class="mono dim">Reading</span>Animal Farm</div>
     </div>
-    <a class="mail rv" href="mailto:relvasjv@gmail.com"><span class="mask"><span>Say hi ↗</span></span></a>
-    <div class="foot mono rv"><span>relvasjv@gmail.com</span><a href="https://github.com/joao-relvas" target="_blank" rel="noopener">GitHub ↗</a><a href="https://www.linkedin.com/in/jo%C3%A3o-vitor-relvas/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="curriculum_vitae.pdf" target="_blank" rel="noopener">CV ↗</a><span class="sp dim">© <span id="year">2026</span> João Relvas</span></div>
+    <a class="mail rv" href="mailto:joao.p.relvas@tecnico.ulisboa.pt" data-copy="joao.p.relvas@tecnico.ulisboa.pt" title="Copy email"><span class="mask"><span>Say hi ↗</span></span></a>
+    <div class="foot mono rv"><a href="mailto:joao.p.relvas@tecnico.ulisboa.pt" data-copy="joao.p.relvas@tecnico.ulisboa.pt" title="Copy email">joao.p.relvas@tecnico.ulisboa.pt</a><a href="https://github.com/joao-relvas" target="_blank" rel="noopener">GitHub ↗</a><a href="https://www.linkedin.com/in/jo%C3%A3o-vitor-relvas/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="curriculum_vitae.pdf" target="_blank" rel="noopener">CV ↗</a><span class="sp dim">© <span id="year">2026</span> João Relvas</span></div>
   </section>
 </main>
 
