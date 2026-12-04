@@ -76,6 +76,7 @@ const secs = [...document.querySelectorAll('main > section')];
 const nav = document.getElementById('nav'), label = document.getElementById('label'), bar = document.getElementById('bar');
 nav.innerHTML = secs.map((sc) => `<a href="#${sc.id}"><span>${sc.dataset.name}</span><i></i></a>`).join('');
 const dots = [...nav.children];
+const brand = document.getElementById('brand');
 let colour = false, cur = -1;
 
 function update() {
@@ -84,6 +85,7 @@ function update() {
   if (k !== cur) {
     cur = k;
     for (const [u, v] of Object.entries(KF[+secs[k].dataset.kf])) s.to(u, v);
+    brand.classList.toggle('off', k === 0); brand.tabIndex = k === 0 ? -1 : 0;   // the hero already shows the name
     label.textContent = `${String(k + 1).padStart(2, '0')} / ${secs[k].dataset.name}`;
     dots.forEach((d, i) => { d.classList.toggle('on', i === k); i === k ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
   }

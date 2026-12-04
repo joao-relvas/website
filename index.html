@@ -32,6 +32,7 @@
   .chrome a, .chrome button { pointer-events: auto; }
   .top { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 20px var(--pad); }
   .top a { text-decoration: none; }
+  #brand { transition: opacity .5s var(--ease); } #brand.off { opacity: 0; pointer-events: none; }
   #label { text-align: center; }
   .top .r { display: flex; justify-content: flex-end; align-items: center; gap: 22px; }
   #colour { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 1px solid currentColor; padding: 7px 12px; cursor: pointer; transition: background .25s, color .25s; }
@@ -193,7 +194,7 @@
 <div class="chrome ink">
   <a class="skip mono" href="#contact">Skip to contact</a>
   <header class="top mono">
-    <a href="#intro">João Relvas</a>
+    <a href="#intro" id="brand">João Relvas</a>
     <span id="label" aria-hidden="true">01 / Intro</span>
     <span class="r"><span id="clock" aria-label="Local time in Lisbon">Lisbon --:--</span><button id="colour" type="button" aria-pressed="false">+ Add colour</button></span>
   </header>
