@@ -125,15 +125,15 @@
   .cols li small { font: 400 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; opacity: .65; padding-top: 5px; text-align: right; }
 
   /* ── now + contact ── */
-  .end { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 5vh; padding-top: 120px; padding-bottom: 40px; }
-  .now { display: grid; grid-template-columns: repeat(3, minmax(0, 280px)); gap: 28px; }
-  .now div { border-top: 1px solid currentColor; padding-top: 10px; font-size: 16px; line-height: 1.4; }
-  .now .mono { display: block; margin-bottom: 6px; }
-  .mail { display: block; font: 900 clamp(52px, 12vw, 210px)/.84 "Inter Tight"; letter-spacing: -.055em; text-transform: uppercase; text-decoration: none; transition: letter-spacing .6s var(--ease); }
+  .end { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 110px; padding-bottom: 40px; }
+  .now-h { font: italic 600 clamp(26px, 2.6vw, 40px)/1 "Fraunces", serif; letter-spacing: -.01em; text-transform: none; }
+  .now p { margin-top: 12px; opacity: .8; }
+  .now i { font-style: normal; opacity: .5; margin: 0 12px; }
+  .mail { display: block; margin-top: 4.5vh; font: 900 clamp(64px, min(15vw, 30vh), 260px)/.84 "Inter Tight"; letter-spacing: -.055em; text-transform: uppercase; text-decoration: none; transition: letter-spacing .6s var(--ease); }
   .mail:hover { letter-spacing: -.02em; }
-  .foot { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
-  .foot a { text-decoration: none; border-bottom: 1px solid currentColor; }
-  .foot .sp { margin-left: auto; }
+  .end-mail { display: inline-block; margin-top: 3vh; font: italic 500 clamp(20px, 2vw, 32px) "Fraunces", serif; text-decoration: none; border-bottom: 1px solid currentColor; }
+  .end .ctas { justify-content: center; margin-top: 4.5vh; }
+  .end-foot { margin-top: 6vh; }
 
   /* no WebGL: static backdrop */
   html.no-gl { background: radial-gradient(120% 90% at 75% 12%, #3b2f33 0%, #12100f 55%, #000 100%) fixed; }
@@ -144,12 +144,12 @@
     section { padding-right: calc(var(--pad) + 22px); }
     #label { display: none; } .top { grid-template-columns: 1fr auto; } #nav { right: 8px; } #nav a span { display: none; }
     .hint { display: none; }
-    .facts, .now { grid-template-columns: 1fr; gap: 14px; }
+    .facts { grid-template-columns: 1fr; gap: 14px; }
+    .now i { display: block; height: 0; overflow: hidden; }
     .xp li { grid-template-columns: 1fr; gap: 6px; }
     .proj .row { grid-template-columns: 1fr; gap: 6px; } .proj .go { justify-self: start; }
     .about, .cols { grid-template-columns: 1fr; }
     .rlist li { grid-template-columns: 40px 1fr; } .rlist .tag { display: none; }
-    .foot .sp { margin-left: 0; }
   }
   @media (max-width: 560px) { #clock { display: none; } .edu { grid-template-columns: 64px 1fr; } .edu img { width: 64px; height: 64px; } }
   @media (prefers-reduced-motion: reduce) {
@@ -308,12 +308,17 @@
   <!-- now + contact -->
   <section class="end" id="contact" data-name="Contact" data-kf="6">
     <div class="now rv">
-      <div><span class="mono dim">Building</span>A quantum programming compiler, and robustness work for a calorimeter</div>
-      <div><span class="mono dim">Listening to</span>Pigs on the Wing — Pink Floyd</div>
-      <div><span class="mono dim">Reading</span>Animal Farm</div>
+      <h2 class="now-h">Currently</h2>
+      <p class="mono">Building a quantum compiler<i>/</i>Listening to Pigs on the Wing<i>/</i>Reading Animal Farm</p>
     </div>
-    <a class="mail rv" href="mailto:joao.p.relvas@tecnico.ulisboa.pt" data-copy="joao.p.relvas@tecnico.ulisboa.pt" title="Copy email"><span class="mask"><span>Say hi ↗</span></span></a>
-    <div class="foot mono rv"><a href="mailto:joao.p.relvas@tecnico.ulisboa.pt" data-copy="joao.p.relvas@tecnico.ulisboa.pt" title="Copy email">joao.p.relvas@tecnico.ulisboa.pt</a><a href="https://github.com/joao-relvas" target="_blank" rel="noopener">GitHub ↗</a><a href="https://www.linkedin.com/in/jo%C3%A3o-vitor-relvas/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="curriculum_vitae.pdf" target="_blank" rel="noopener">CV ↗</a><span class="sp dim">© <span id="year">2026</span> João Relvas</span></div>
+    <a class="mail rv" href="mailto:joao.p.relvas@tecnico.ulisboa.pt" data-copy="joao.p.relvas@tecnico.ulisboa.pt" title="Copy email"><span class="mask"><span>Say hi</span></span></a>
+    <div class="rv"><a class="end-mail" href="mailto:joao.p.relvas@tecnico.ulisboa.pt" data-copy="joao.p.relvas@tecnico.ulisboa.pt" title="Copy email">joao.p.relvas@tecnico.ulisboa.pt</a></div>
+    <div class="ctas rv">
+      <a class="btn" href="https://github.com/joao-relvas" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn" href="https://www.linkedin.com/in/jo%C3%A3o-vitor-relvas/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="btn" href="curriculum_vitae.pdf" download>Download CV ↓</a>
+    </div>
+    <p class="end-foot mono dim rv">© <span id="year">2026</span> João Relvas</p>
   </section>
 </main>
 

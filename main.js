@@ -138,7 +138,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 /* ---------- email: copy to clipboard instead of opening a mail app ---------- */
 document.querySelectorAll('[data-copy]').forEach((el) => {
-  const label = el.querySelector('.mask > span') || el, original = label.textContent;
+  const label = el.querySelector('[data-copy-label]') || el.querySelector('.mask > span') || el, original = label.textContent;
   let timer;
   el.addEventListener('click', async (e) => {
     e.preventDefault();
