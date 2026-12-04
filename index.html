@@ -3,159 +3,154 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Portfolio of João Relvas — informatics and computer engineering student.">
+<meta name="description" content="João Relvas — Informatics and Computer Engineering student at Instituto Superior Técnico and developer, Lisbon.">
 <title>João Relvas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Fraunces:ital,wght@1,300..900&family=Space+Mono&family=Krona+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..900&family=Fraunces:ital,wght@1,300..900&family=Space+Mono&display=swap" rel="stylesheet">
 <style>
-  :root { --h-font: "Krona One", sans-serif; --h-w: 400; --h-s: normal; --h-k: .75; --h-ls: -.03em; --mono: "Space Mono", monospace; --pad: 28px; }
+  :root { --pad: clamp(20px, 3.2vw, 44px); --mono: "Space Mono", monospace; --ease: cubic-bezier(.16,1,.3,1); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: #000; color: #fff; }
-  body { font-family: "Inter Tight", system-ui, sans-serif; }
-  .track { height: 1100vh; }                       /* the scroll distance that drives the whole page */
-  main { display: contents; }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  html { background: #000; scroll-behavior: smooth; }
+  body { color: #fff; font: 400 17px/1.55 "Inter Tight", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  ul, ol { list-style: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
 
-  .ui { position: fixed; inset: 0; mix-blend-mode: difference; color: #fff; pointer-events: none; overflow: hidden; }
-  .ui a { pointer-events: auto; color: inherit; }
-  .mono { font: 500 11px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  /* everything sits on the shader and inverts against it, like the original:
+     white on the dark field, black when the field turns white */
+  .ink { position: relative; z-index: 1; mix-blend-mode: difference; color: #fff; }
+  body.tinted .ink { mix-blend-mode: normal; color: #f6ece0; }
+  .mono { font: 400 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .dim { opacity: .62; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .skip { position: fixed; left: var(--pad); top: -80px; z-index: 50; text-decoration: none; }
+  .skip:focus { top: 64px; }
 
-  /* persistent chrome */
-  header { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 22px var(--pad); }
-  header a { text-decoration: none; }
+  /* ── fixed chrome ── */
+  .chrome { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+  .chrome a, .chrome button { pointer-events: auto; }
+  .top { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 20px var(--pad); }
+  .top a { text-decoration: none; }
   #label { text-align: center; }
-  nav { position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%); display: grid; gap: 12px; }
-  nav a { display: flex; justify-content: flex-end; align-items: center; gap: 10px; text-decoration: none; font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-  nav a span { opacity: 0; transition: opacity .3s; } nav a:hover span { opacity: 1; }
-  nav a i { width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; transition: background .3s, transform .3s; }
-  nav a.on i { background: currentColor; transform: scale(1.5); }
-  #colour { position: absolute; right: var(--pad); top: 52px; z-index: 10; pointer-events: auto; cursor: pointer; background: none; color: inherit; border: 1px solid currentColor; padding: 8px 14px; }
-  #colour:hover { background: currentColor; } #colour:hover { color: #000; }
-  body.tinted .ui { mix-blend-mode: normal; color: #f6ece0; }
-  body.tinted #colour:hover { color: #3a0f55; }
-  /* accessibility */
-  .ui a:focus-visible, .ui button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  .skip { position: absolute; left: var(--pad); top: 52px; opacity: 0; text-decoration: none; }
-  .skip:focus { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { .hero .hint { animation: none; } * { transition-duration: .01ms !important; } }
+  .top .r { display: flex; justify-content: flex-end; align-items: center; gap: 22px; }
+  #colour { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 1px solid currentColor; padding: 7px 12px; cursor: pointer; transition: background .25s, color .25s; }
+  #colour:hover { background: #fff; color: #000; }
+  body.tinted #colour:hover { background: #f6ece0; color: #3a0f55; }
+  #nav { position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%); display: grid; gap: 12px; }
+  #nav a { display: flex; justify-content: flex-end; align-items: center; gap: 10px; text-decoration: none; font: 400 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  #nav a span { opacity: 0; transform: translateX(6px); transition: opacity .3s, transform .3s; }
+  #nav:hover a span, #nav a.on span { opacity: 1; transform: none; }
+  #nav a i { width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; transition: background .3s, transform .3s; }
+  #nav a.on i { background: currentColor; transform: scale(1.5); }
+  #bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }
 
-  /* no WebGL: static backdrop instead of a black page */
-  html.no-gl { background: radial-gradient(120% 90% at 75% 12%, #3b2f33 0%, #12100f 55%, #000 100%) fixed; }
-  html.no-gl body { background: transparent; }
-  html.no-gl canvas, html.no-gl #colour { display: none; }
-  .bar { position: absolute; left: 0; bottom: 0; height: 2px; background: currentColor; width: 100%; transform: scaleX(0); transform-origin: 0 50%; }
+  /* ── layout ── */
+  section { position: relative; padding: 0 calc(var(--pad) + 70px) 0 var(--pad); }
+  .sec { padding-top: clamp(120px, 18vh, 200px); padding-bottom: clamp(40px, 8vh, 80px); min-height: 70vh; }
+  .head { display: flex; align-items: baseline; gap: 18px; margin-bottom: clamp(36px, 6vh, 64px); }
+  .head h2 { font: italic 700 clamp(38px, 5.4vw, 84px)/1 "Fraunces", serif; letter-spacing: -.02em; }
+  .wrap { max-width: 1180px; }
 
-  /* scenes: stacked, cross-faded by scroll (see script) */
-  .scene { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform; }
-  #titles { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
-  #titles h2.k { position: absolute; left: var(--pad); top: 76px; color: #ff2a1a; opacity: 0; font-style: italic;}
-
-  /* 0 — hero */
-  .hero { display: grid; align-content: center; padding: 0 var(--pad); line-height: .8; }
-  .hero .l1 { font: italic 800 clamp(64px, 14vw, 240px)/.8 "Fraunces", serif; letter-spacing: -.02em; display: block; }
-  .hero .l2 { font: 900 clamp(72px, 19vw, 340px)/.8 "Inter Tight"; letter-spacing: -.05em; display: block; margin-left: 9vw; }
-  .mask { display: block; overflow: hidden; padding: .12em 0 .14em; margin: -.12em 0 -.14em; }
-  .ch { display: inline-block; transform: translateY(110%) skewY(8deg); opacity: 0; }
-  .ready .ch { animation: rise .8s cubic-bezier(.16,1,.3,1) forwards; animation-delay: calc(var(--i) * 9ms); }
-  @keyframes rise { to { transform: none; opacity: 1; } }
-  .hero .q { white-space: nowrap; font-size: 100px; padding: .08em 0 .1em; }
-  .hero .q1, .hero .q2 { font-family: "Fraunces", serif; font-style: italic; font-weight: 800; letter-spacing: -.025em; line-height: .84; }
-  .hero .q3 { font-family: "Inter Tight"; font-weight: 900; letter-spacing: -.05em; line-height: .84; margin-top: .6vh; }
-  .hero .ch { transform: none !important; opacity: 1 !important; animation: none !important; }
-  .hero .name { filter: url(#gi1); } .hero .quote { filter: url(#gi2); }
-  .hero .w { display: inline-block; white-space: nowrap; }
-  .hero .src { margin-top: 1.6vh; opacity: 0; transition: opacity .8s .5s; } .ready .hero .src { opacity: .85; }
-  .hero .name { display: flex; align-items: baseline; gap: .22em; line-height: .86; }
-  .hero .nm1 { font-family: "Fraunces", serif; font-style: italic; font-weight: 800; font-size: .95em; line-height: .86; letter-spacing: -.02em; }
-  .hero .nm2 { font: 900 1em/.86 "Inter Tight"; letter-spacing: -.05em; padding-right: .08em; }
-  .hero .nm1 { padding: .16em .05em .18em 0; margin: -.16em 0 -.18em; }
-  .hero .name { font-size: clamp(56px, 10.5vw, 190px); }
-  .hero .quote { margin-top: 3.5vh; max-width: 62vw; }
-  .hero .qq { font: italic 800 clamp(20px, 3vw, 52px)/1.05 "Fraunces", serif; letter-spacing: -.01em; white-space: normal; padding: .04em 0 .1em; }
-  .hero .qq:last-child { font-family: "Inter Tight"; font-style: normal; font-weight: 800; letter-spacing: -.03em; font-size: clamp(18px, 2.7vw, 48px); }
-  .hero .tag { position: absolute; left: var(--pad); bottom: 22px; max-width: 300px; }
-  .hero .hint { position: absolute; right: calc(var(--pad) + 40px); bottom: 30px; animation: bob 1.8s ease-in-out infinite; }
+  /* ── hero ── */
+  .hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 90px; padding-bottom: 90px; }
+  .name { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .22em; font-size: clamp(64px, 12.5vw, 220px); line-height: .86; }
+  .name { filter: url(#gi1); }
+  .nm1 { font: italic 800 .95em/.9 "Fraunces", serif; letter-spacing: -.02em; padding-right: .04em; }
+  .nm2 { font: 900 1em/.9 "Inter Tight"; letter-spacing: -.055em; }
+  .role { font: 500 clamp(20px, 2.3vw, 34px)/1.2 "Inter Tight"; letter-spacing: -.02em; margin-top: 4vh; max-width: 26ch; }
+  .role em { font: italic 600 1.04em "Fraunces", serif; }
+  .ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4.5vh; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border: 1px solid currentColor; text-decoration: none; font: 400 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; transition: background .25s, color .25s; }
+  .btn.solid, .btn:hover { background: #fff; color: #000; }
+  .btn.solid:hover { background: transparent; color: #fff; }
+  body.tinted .btn.solid, body.tinted .btn:hover { background: #f6ece0; color: #3a0f55; }
+  body.tinted .btn.solid:hover { background: transparent; color: #f6ece0; }
+  .quote { margin-top: 6vh; max-width: 420px; }
+  .quote p { font: italic 500 17px/1.3 "Fraunces", serif; }
+  .hint { position: absolute; right: calc(var(--pad) + 70px); bottom: 30px; animation: bob 1.8s ease-in-out infinite; }
   @keyframes bob { 50% { transform: translateY(6px); } }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 240px)); gap: 28px; margin-top: 7vh; }
+  .facts div { border-top: 1px solid currentColor; padding-top: 10px; font-size: 15px; line-height: 1.35; }
+  .facts .mono { display: block; margin-bottom: 4px; }
 
-  /* 1 — projects */
-  .proj { position: absolute; left: var(--pad); right: calc(var(--pad) + 50px); top: 50%; transform: translateY(-50%); pointer-events: none; }
-  .proj .t { display: block; overflow: hidden; padding: .14em 0 .16em; margin: -.08em 0 -.1em; }
-  .proj .t span { display: block; transform: translateY(112%); transition: transform .9s cubic-bezier(.16,1,.3,1); font: 900 clamp(48px, 12.5vw, 230px)/.82 "Inter Tight"; letter-spacing: -.055em; text-transform: uppercase; }
-  .proj.on .t span { transform: none; } .proj.past .t span { transform: translateY(-112%); }
-  .proj .meta { display: flex; gap: 28px; margin-top: 22px; flex-wrap: wrap; opacity: 0; transform: translateY(14px); transition: all .8s .15s cubic-bezier(.16,1,.3,1); }
-  .proj.on .meta { opacity: 1; transform: none; }
-  .proj .meta p { max-width: 340px; font: 400 13px/1.5 var(--mono); text-transform: none; letter-spacing: 0; }
-  .proj .meta a { text-decoration: underline; }
-  .proj .n { position: absolute; right: 0; top: -2.2em; }
-  .proj.on a { pointer-events: auto; }
+  /* ── reveal ── */
+  .js .rv { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform 1s var(--ease); transition-delay: var(--d, 0ms); }
+  .js .rv.in { opacity: 1; transform: none; }
+  .mask { display: block; overflow: hidden; padding: .1em 0 .12em; margin: -.1em 0 -.12em; }
+  .mask > span { display: block; }
+  .js .mask > span { transform: translateY(110%); transition: transform 1.1s var(--ease); transition-delay: var(--d, 0ms); }
+  .js .in .mask > span, .js .mask.in > span { transform: none; }
 
-  /* 2 — research */
-  .words { position: absolute; left: var(--pad); right: calc(var(--pad) + 50px); top: 112px; bottom: 64px; display: grid; grid-template-columns: minmax(120px, 20%) 1fr; gap: 28px; align-content: center; }
-  .words .side { align-self: start; padding-top: 10px; }
-  .words .rlabel { display: block; font: 300 clamp(28px, 4vw, 64px)/.95 "Inter Tight"; letter-spacing: -.03em; }
-  .words .list { list-style: none; }
-  .words .row { display: grid; grid-template-columns: 56px 1fr auto; align-items: baseline; gap: 18px; padding: clamp(14px, 2.6vh, 26px) 0; opacity: 0; transform: translateY(26px); transition: opacity .7s, transform .9s cubic-bezier(.16,1,.3,1), padding-left .5s cubic-bezier(.16,1,.3,1); }
-  .words .row.on { opacity: 1; transform: none; }
-  .words .row h3 { font-family: var(--h-font); font-weight: var(--h-w); font-size: calc(clamp(20px, 3.1vw, 50px) * var(--h-k)); line-height: 1.15; letter-spacing: var(--h-ls); transition: color .3s; }
-  .words .row .tag { text-align: right; opacity: .7; }
-  .words .list:hover .row.on { opacity: .35; }
-  .words .list .row.on:hover { opacity: 1; padding-left: 18px; }
+  /* ── experience ── */
+  .xp { border-top: 1px solid currentColor; }
+  .xp li { display: grid; grid-template-columns: 170px 1.1fr 1fr; gap: 12px 32px; padding: 26px 0 28px; border-bottom: 1px solid currentColor; align-items: baseline; }
+  .xp h3 { font: 700 clamp(24px, 2.4vw, 36px)/1.1 "Inter Tight"; letter-spacing: -.03em; }
+  .xp p { max-width: 46ch; }
+  .xp .stack { margin-top: 8px; }
 
-  /* 3 — culture */
-  .cols { position: absolute; left: var(--pad); right: calc(var(--pad) + 50px); top: 50%; transform: translateY(-46%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-  .col { opacity: 0; transform: translateY(40px); transition: opacity .8s, transform 1s cubic-bezier(.16,1,.3,1); }
-  .col.on { opacity: 1; transform: none; }
-  .col h3 { font-family: var(--h-font); font-weight: var(--h-w); font-style: var(--h-s); font-size: calc(clamp(26px, 3.8vw, 60px) * var(--h-k)); line-height: 1.08; letter-spacing: var(--h-ls); margin-bottom: 14px; }
-  .col li { list-style: none; padding: 9px 0; display: flex; justify-content: space-between; gap: 12px; font: 500 clamp(14px, 1.5vw, 20px)/1.15 "Inter Tight"; letter-spacing: -.01em; }
-  .col li small { font: 400 10px var(--mono); letter-spacing: .08em; opacity: .7; white-space: nowrap; padding-top: 4px; }
+  /* ── projects: the original's giant type, now in normal flow ── */
+  .projects li + li { margin-top: clamp(56px, 9vh, 96px); }
+  .proj { display: block; text-decoration: none; }
+  .proj .t { font: 900 clamp(52px, 11vw, 190px)/.84 "Inter Tight"; letter-spacing: -.055em; text-transform: uppercase; transition: letter-spacing .7s var(--ease); }
+  .proj:hover .t { letter-spacing: -.035em; }
+  .proj .row { display: grid; grid-template-columns: 60px minmax(0, 44ch) auto 1fr; gap: 28px; align-items: baseline; margin-top: 20px; }
+  .proj .go { justify-self: end; text-decoration: underline; text-underline-offset: 4px; }
+  .proj:hover .go { text-decoration: none; }
 
-  /* skills / education / experience */
-  .cols.skills { grid-template-columns: repeat(4, 1fr); gap: 24px; }
-  .skills .col h3 { font-size: calc(clamp(22px, 2.8vw, 44px) * var(--h-k)); }
-  .skills .col li { font-size: clamp(13px, 1.3vw, 18px); justify-content: flex-start; gap: 10px; }
-  .skills .col li::before { content: ""; flex: none; width: .4em; height: .4em; border-radius: 50%; background: currentColor; margin-top: .42em; }   /* bullet */
-  .skills .col li small { margin-left: auto; }
-  .no-head { padding-top: 14%; }
+  /* ── about: education + skills ── */
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 64px; }
+  .edu { display: grid; grid-template-columns: 96px 1fr; gap: 24px; align-items: start; }
+  .edu img { width: 96px; height: 96px; object-fit: contain; filter: brightness(0) invert(1); }
+  .about h3 { font: 700 clamp(22px, 2.1vw, 30px)/1.15 "Inter Tight"; letter-spacing: -.025em; margin: 6px 0; }
+  .skills { display: grid; gap: 22px; }
+  .skills div { border-top: 1px solid currentColor; padding-top: 10px; }
+  .skills p { font-size: 19px; line-height: 1.4; margin-top: 4px; }
 
-  .edu { position: absolute; left: var(--pad); right: calc(var(--pad) + 50px); top: 50%; transform: translateY(-46%); display: grid; gap: 44px; }
-  .edu-item { display: grid; grid-template-columns: clamp(80px, 12vw, 180px) 1fr; gap: 28px; align-items: start; }
-  .logo { aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
-  .logo:not(:has(img)) { border: 1px solid currentColor; }   /* only the empty placeholder gets a frame */
-  .logo img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0) invert(1); }  /* white silhouette so it follows the page's colour logic */
-  .edu-item h3 { font-family: var(--h-font); font-weight: var(--h-w); font-style: var(--h-s); font-size: calc(clamp(24px, 3.4vw, 56px) * var(--h-k)); line-height: 1.08; letter-spacing: var(--h-ls); margin: 4px 0 8px; }
-  .edu-item .sub { font: 500 clamp(14px, 1.6vw, 22px)/1.2 "Inter Tight"; margin-bottom: 14px; }
-  .edu-item ul { max-width: 640px; }
+  /* ── research: indexed list from the original ── */
+  .rlist { border-top: 1px solid currentColor; }
+  .rlist li { display: grid; grid-template-columns: 64px 1fr auto; gap: 18px; align-items: baseline; padding: clamp(16px, 3vh, 28px) 0; border-bottom: 1px solid currentColor; transition: opacity .3s, padding .5s var(--ease); }
+  .rlist h3 { font: 600 clamp(28px, 4.2vw, 64px)/1.05 "Inter Tight"; letter-spacing: -.035em; }
+  .rlist:hover li { opacity: .35; }
+  .rlist li:hover { opacity: 1; padding-left: 18px; }
 
-  .xp { position: absolute; left: var(--pad); right: calc(var(--pad) + 50px); top: 50%; transform: translateY(-46%); }
-  .xp-item { display: grid; grid-template-columns: 170px 1.2fr 1fr; gap: 28px; align-items: baseline; padding: 20px 0; }
-  .xp-item h3 { font-family: var(--h-font); font-weight: var(--h-w); font-style: var(--h-s); font-size: calc(clamp(22px, 2.8vw, 44px) * var(--h-k)); line-height: 1.1; letter-spacing: var(--h-ls); margin: 0 0 4px; }
-  .xp-item .desc { font: 400 13px/1.5 var(--mono); max-width: 380px; }
+  /* ── culture: the "white world" ── */
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .cols h3 { font: italic 700 clamp(28px, 3vw, 44px)/1 "Fraunces", serif; margin-bottom: 14px; }
+  .cols li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid currentColor; font-size: 18px; }
+  .cols li small { font: 400 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; opacity: .65; padding-top: 5px; text-align: right; }
 
-  /* 4 — now + contact */
-  .end { display: grid; align-content: center; padding: 0 var(--pad); gap: 3vh; }
-  .now { display: grid; grid-template-columns: repeat(3, minmax(0, 260px)); gap: 28px; }
-  .now div { border-top: 1px solid currentColor; padding-top: 10px; font: 500 15px/1.3 "Inter Tight"; }
-  .now div .mono { display: block; opacity: .7; margin-bottom: 6px; }
-  .end a.mail { font: 900 clamp(40px, 11.5vw, 210px)/.82 "Inter Tight"; letter-spacing: -.055em; text-decoration: none; text-transform: uppercase; display: block; transition: letter-spacing .6s cubic-bezier(.16,1,.3,1); }
-  .end a.mail:hover { letter-spacing: -.02em; }
-  .end .foot { display: flex; gap: 22px; flex-wrap: wrap; }
+  /* ── now + contact ── */
+  .end { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 5vh; padding-top: 120px; padding-bottom: 40px; }
+  .now { display: grid; grid-template-columns: repeat(3, minmax(0, 280px)); gap: 28px; }
+  .now div { border-top: 1px solid currentColor; padding-top: 10px; font-size: 16px; line-height: 1.4; }
+  .now .mono { display: block; margin-bottom: 6px; }
+  .mail { display: block; font: 900 clamp(52px, 12vw, 210px)/.84 "Inter Tight"; letter-spacing: -.055em; text-transform: uppercase; text-decoration: none; transition: letter-spacing .6s var(--ease); }
+  .mail:hover { letter-spacing: -.02em; }
+  .foot { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
+  .foot a { text-decoration: none; border-bottom: 1px solid currentColor; }
+  .foot .sp { margin-left: auto; }
 
-  .loader { position: fixed; inset: 0; z-index: 100; background: #000; color: #fff; display: grid; place-items: end start; padding: 24px var(--pad); font: 900 clamp(80px, 22vw, 320px)/.75 "Inter Tight"; letter-spacing: -.07em; transition: transform .7s cubic-bezier(.76,0,.24,1); }
-  .ready .loader { transform: translateY(-101%); }
+  /* no WebGL: static backdrop */
+  html.no-gl { background: radial-gradient(120% 90% at 75% 12%, #3b2f33 0%, #12100f 55%, #000 100%) fixed; }
+  html.no-gl canvas, html.no-gl #colour { display: none; }
+  html.no-gl .ink { mix-blend-mode: normal; }
 
-  @media (max-width: 760px) {
-    :root { --pad: 16px; }
-    #label { display: none; } nav { right: 8px; } nav a span { display: none; }
-    .hero .l2 { margin-left: 0; } .hero .hint { display: none; } .hero .quote { max-width: 88vw; }
-    .proj, .words, .cols, .edu, .xp { right: calc(var(--pad) + 22px); }
-    .words { top: 100px; grid-template-columns: 1fr; gap: 10px; } .words .rlabel { font-size: 24px; } .words .row { grid-template-columns: 36px 1fr; } .words .row .tag { display: none; }
-    .cols { grid-template-columns: 1fr; gap: 14px; top: 56%; } .col h3 { margin-bottom: 4px; } .col li:nth-child(n+4) { display: none; }
-    .now { grid-template-columns: 1fr; gap: 12px; }
-    .cols.skills { grid-template-columns: repeat(2, 1fr); gap: 18px 14px; }
-    .skills .col li:nth-child(n+4) { display: flex; } .skills .col li { padding: 6px 0; } .skills li small { display: none; }
-    .edu { top: 56%; gap: 26px; } .edu-item { grid-template-columns: 64px 1fr; gap: 14px; } .edu-item ul { display: none; }
-    .xp { top: 56%; } .xp-item { grid-template-columns: 1fr; gap: 4px; padding: 12px 0; } .xp-item .desc { font-size: 12px; }
+  @media (max-width: 900px) {
+    section { padding-right: calc(var(--pad) + 22px); }
+    #label { display: none; } .top { grid-template-columns: 1fr auto; } #nav { right: 8px; } #nav a span { display: none; }
+    .hint { display: none; }
+    .facts, .now { grid-template-columns: 1fr; gap: 14px; }
+    .xp li { grid-template-columns: 1fr; gap: 6px; }
+    .proj .row { grid-template-columns: 1fr; gap: 6px; } .proj .go { justify-self: start; }
+    .about, .cols { grid-template-columns: 1fr; }
+    .rlist li { grid-template-columns: 40px 1fr; } .rlist .tag { display: none; }
+    .foot .sp { margin-left: 0; }
+  }
+  @media (max-width: 560px) { #clock { display: none; } .edu { grid-template-columns: 64px 1fr; } .edu img { width: 64px; height: 64px; } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; } .hint { animation: none; }
+    .js .rv, .js .mask > span { opacity: 1; transform: none; transition: none; }
   }
 </style>
 </head>
@@ -191,362 +186,131 @@
   </defs>
 </svg>
 <canvas id="c"></canvas>
-<div class="track"></div>
 
-<div class="ui">
-  <a class="skip mono" href="#" id="skip">Skip to contact</a>
-  <header class="mono"><a href="#" id="home">João Relvas</a><span id="label" aria-hidden="true">Intro</span><span id="clock" aria-hidden="true">--:--:--</span></header>
+<div class="chrome ink">
+  <a class="skip mono" href="#contact">Skip to contact</a>
+  <header class="top mono">
+    <a href="#intro">João Relvas</a>
+    <span id="label" aria-hidden="true">01 / Intro</span>
+    <span class="r"><span id="clock" aria-label="Local time in Lisbon">Lisbon --:--</span><button id="colour" type="button" aria-pressed="false">+ Add colour</button></span>
+  </header>
   <nav id="nav" aria-label="Sections"></nav>
-  <div class="bar" id="bar"></div>
-  <button id="colour" class="mono" type="button" aria-pressed="false">+ Add colour</button>
+  <div id="bar"></div>
+</div>
 
-  <main>
-  <!-- 0 -->
-  <section class="scene hero" data-name="Intro">
-    <h1 class="name" aria-label="João Vitor"><span class="mask nm1" data-split>João</span><span class="mask nm2" data-split>VITOR</span></h1>
-    <p class="quote" aria-label="There is no dark side of the Moon, really. Matter of fact, it's all dark.">
-      <span class="mask qq" data-split>There is no dark side of the Moon, really.</span>
-      <span class="mask qq" data-split>Matter of fact, it's all dark.</span>
-    </p>
-    <p class="src mono">— Pink Floyd, “Eclipse”, 1973</p>
-    <p class="tag mono">Informatics and Computer Engineering Student.</p>
+<main class="ink">
+  <!-- intro -->
+  <section class="hero" id="intro" data-name="Intro" data-kf="0">
+    <h1 class="name" aria-label="João Relvas"><span class="nm1" aria-hidden="true">João</span><span class="nm2" aria-hidden="true">RELVAS</span></h1>
+    <p class="role rv" style="--d:900ms">Informatics &amp; Computer Engineering student at <em>Técnico</em>, and developer building tools for data, sound and physics.</p>
+    <div class="ctas rv" style="--d:1100ms">
+      <a class="btn solid" href="#projects">See projects ↓</a>
+      <a class="btn" href="#">Download CV ↗</a>
+      <a class="btn" href="#contact">Contact</a>
+    </div>
+    <div class="facts rv" style="--d:1300ms">
+      <div><span class="mono dim">Now</span>Team Leader &amp; Developer, ESN Lisboa</div>
+      <div><span class="mono dim">Studying</span>BSc LEIC, Instituto Superior Técnico</div>
+      <div><span class="mono dim">Interested in</span>Quantum computing, GPUs, physics software</div>
+    </div>
+    <blockquote class="quote rv" style="--d:1600ms"><p>“There is no dark side of the Moon, really. Matter of fact, it’s all dark.”</p><cite class="mono dim">Pink Floyd, Eclipse, 1973</cite></blockquote>
     <p class="hint mono" aria-hidden="true">Scroll ↓</p>
   </section>
 
-  <!-- 1 -->
-  <section class="scene" data-name="Projects">
-    <article class="proj"><span class="n mono">01 / 04</span><h3 class="t"><span>Dashboard</span></h3>
-      <div class="meta mono"><p>Configurable dashboard for any company: load data, pick metrics and charts.</p><span>Django · Chart.js</span><a href="#">View project ↗</a></div></article>
-    <article class="proj"><span class="n mono">02 / 04</span><h3 class="t"><span>Lisbon Air</span></h3>
-      <div class="meta mono"><p>Lisbon air quality map, hour by hour, built on open data.</p><span>React · Leaflet · Open-Meteo</span><a href="#">View project ↗</a></div></article>
-    <article class="proj"><span class="n mono">03 / 04</span><h3 class="t"><span>Sound Form</span></h3>
-      <div class="meta mono"><p>Audio visualizer: bass, mids and highs turn into shape and heat.</p><span>Web Audio · Canvas</span><a href="#">View project ↗</a></div></article>
-    <article class="proj"><span class="n mono">04 / 04</span><h3 class="t"><span>Art Gen</span></h3>
-      <div class="meta mono"><p>Shader art generator: tweak, randomize and export.</p><span>WebGL · React</span><a href="#">View project ↗</a></div></article>
-  </section>
-
-  <!-- skills: 4 lists x 4 items — EDIT the names / levels -->
-  <section class="scene" data-name="Skills">
-    <div class="cols skills">
-      <div class="col"><h3>Languages</h3><ul>
-        <li>C <small>Level</small></li>
-        <li>Python <small>Level</small></li>
-        <li>TypeScript <small>Level</small></li>
-        <li>T-SQL <small>Level</small></li>
-      </ul></div>
-
-      <div class="col no-head"><h3></h3><ul>
-        <li>Java <small>Level</small></li>
-        <li>Powershell <small>Level</small></li>
-        <li>Assembly RISC-V <small>Level</small></li>
-        <li>HTML & CSS <small>Level</small></li>
-      </ul></div>
-
-      <div class="col"><h3>Frameworks</h3><ul>
-        <li>React <small>Level</small></li>
-        <li>Django <small>Level</small></li>
-        <li>Spring Boot <small>Level</small></li>
-        <li>Flask <small>Level</small></li>
-      </ul></div>
-
-      <div class="col  no-head"><h3></h3><ul>
-        <li>Jinja <small>Level</small></li>
-        <li>Three.js <small>Level</small></li>
-        <li>OpenGL <small>Level</small></li>
-      </ul></div>
+  <!-- experience -->
+  <section class="sec" id="experience" data-name="Experience" data-kf="1">
+    <div class="wrap">
+      <header class="head rv"><span class="mono dim">02</span><h2>Experience</h2></header>
+      <ol class="xp">
+        <li class="rv"><span class="mono dim">2025 — Present</span>
+          <div><h3>Team Leader &amp; Developer</h3><span class="mono dim">ESN Lisboa · Lisbon</span></div>
+          <div><p>Lead the development team and build the organisation’s inventory system.</p><p class="stack mono dim">TypeScript · React · MongoDB</p></div></li>
+        <li class="rv"><span class="mono dim">2025 — 2026</span>
+          <div><h3>Developer</h3><span class="mono dim">R4 IT · Lisbon</span></div>
+          <div><p>Developed and maintained SQL automation tools used in production.</p><p class="stack mono dim">Python · Django · PowerShell · SQL Server</p></div></li>
+        <li class="rv"><span class="mono dim">2025 — 2026</span>
+          <div><h3>Co-founder &amp; Developer</h3><span class="mono dim">Faralab · Lisbon</span></div>
+          <div><p>Co-founded Faralab and built its alpha, including the electric-field simulation engine and the page design.</p><p class="stack mono dim">Simulation · Product design</p></div></li>
+      </ol>
     </div>
   </section>
 
-  <!-- education: swap the .logo contents for <img src="logo.svg" alt="University name logo"> -->
-  <section class="scene" data-name="Education">
-    <div class="edu">
-      <div class="col edu-item">
-        <div class="logo"><img src="logo.png" alt="Instituto Superior Técnico logo"></div>
-        <div>
-          <span class="mono">2024 — Present</span>
-          <h3>BSc in Informatics and Computer Engineering</h3>
-          <p class="sub">Instituto Superior Técnico - Universidade de Lisboa · Lisbon</p>
-          <ul>
-            <li>Relevant courses <small>Analysis and Sinthesis of Algorithms, AI, ML</small></li>
-            <li>Average <small>00 / 20</small></li>
-            <li>Highlights <small>Thesis, awards, exchange…</small></li>
-          </ul>
+  <!-- projects -->
+  <section class="sec" id="projects" data-name="Projects" data-kf="2">
+    <header class="head rv"><span class="mono dim">03</span><h2>Projects</h2></header>
+    <ul class="projects">
+      <li class="rv"><a class="proj" href="#">
+        <span class="t mask"><span>Dashboard</span></span>
+        <span class="row"><span class="mono dim">01</span><span>Configurable dashboard for any company: load data, pick metrics and charts.</span><span class="mono dim">Django · Chart.js</span><span class="go mono">View project ↗</span></span></a></li>
+      <li class="rv"><a class="proj" href="#">
+        <span class="t mask"><span>Lisbon Air</span></span>
+        <span class="row"><span class="mono dim">02</span><span>Hour-by-hour air quality map of Lisbon, built on open data.</span><span class="mono dim">React · Leaflet · Open-Meteo</span><span class="go mono">View project ↗</span></span></a></li>
+      <li class="rv"><a class="proj" href="#">
+        <span class="t mask"><span>Sound Form</span></span>
+        <span class="row"><span class="mono dim">03</span><span>Audio visualiser: bass, mids and highs turn into shape and heat.</span><span class="mono dim">Web Audio · Canvas</span><span class="go mono">View project ↗</span></span></a></li>
+      <li class="rv"><a class="proj" href="#">
+        <span class="t mask"><span>Art Gen</span></span>
+        <span class="row"><span class="mono dim">04</span><span>Shader art generator: tweak, randomise and export.</span><span class="mono dim">WebGL · React</span><span class="go mono">View project ↗</span></span></a></li>
+    </ul>
+  </section>
+
+  <!-- education + skills -->
+  <section class="sec" id="about" data-name="Education" data-kf="3">
+    <div class="wrap">
+      <header class="head rv"><span class="mono dim">04</span><h2>Education &amp; skills</h2></header>
+      <div class="about">
+        <div class="edu rv"><img src="logo.png" alt="Instituto Superior Técnico">
+          <div><span class="mono dim">2024 — Present</span>
+            <h3>BSc in Informatics and Computer Engineering</h3>
+            <p class="dim">Instituto Superior Técnico, Universidade de Lisboa</p>
+            <p style="margin-top:14px">Coursework: Analysis and Synthesis of Algorithms, Artificial Intelligence, Machine Learning.</p></div></div>
+        <div class="skills">
+          <div class="rv"><span class="mono dim">Languages</span><p>C, Python, TypeScript, Java, T-SQL, PowerShell, RISC-V Assembly, HTML &amp; CSS</p></div>
+          <div class="rv"><span class="mono dim">Frameworks</span><p>React, Django, Flask, Spring Boot, Jinja</p></div>
+          <div class="rv"><span class="mono dim">Graphics</span><p>Three.js, OpenGL, WebGL</p></div>
         </div>
       </div>
-      
-      
-    </div>
-  </section>
-
-  <!-- experience: EDIT roles, companies, dates -->
-  <section class="scene" data-name="Experience">
-    <div class="xp">
-      <div class="col xp-item"><span class="mono">2025 — Present</span><div><h3>Team leader & Developer</h3><span class="mono">ESN Lisboa · Lisbon</span></div><p class="desc">Lead the group and develop the Inventory system. Built in/with TypeScript, React and MongoDB.</p></div>
-      <div class="col xp-item"><span class="mono">2025 — 2026</span><div><h3>Developer</h3><span class="mono">R4 IT · Lisbon</span></div><p class="desc">Development and mainteinance of SQL automation tools. Built in/with Python, Django, Powershell and SQL Server</p></div>
-      <div class="col xp-item"><span class="mono">2025 — 2026</span><div><h3>Co-founder & Developer</h3><span class="mono">Faralab · Lisbon</span></div><p class="desc">Co-founded and developed the alpha version of Faralab, building specially the engine for the Electric field and design of the page.</p></div>
     </div>
   </section>
 
   <!-- research -->
-  <section class="scene" data-name="Research">
-    <div class="words" id="words">
-      <div class="side"><span class="rlabel">Research interests</span></div>
-      <ol class="list" id="rlist"></ol>
+  <section class="sec" id="research" data-name="Research" data-kf="4">
+    <div class="wrap">
+      <header class="head rv"><span class="mono dim">05</span><h2>Research interests</h2></header>
+      <ol class="rlist">
+        <li class="rv"><span class="mono">01</span><h3>Quantum computing</h3><span class="mono dim tag">Physics</span></li>
+        <li class="rv"><span class="mono">02</span><h3>GPU &amp; low-level optimisation</h3><span class="mono dim tag">Systems</span></li>
+        <li class="rv"><span class="mono">03</span><h3>Particle physics software</h3><span class="mono dim tag">Physics</span></li>
+        <li class="rv"><span class="mono">04</span><h3>Computational biology</h3><span class="mono dim tag">Life sciences</span></li>
+      </ol>
     </div>
   </section>
 
-  <!-- 3 -->
-  <section class="scene" data-name="Culture">
-    <div class="cols">
-      <div class="col"><h3>Music</h3><ul>
-        <li>Pink Floyd <small>Rock</small></li><li>Led Zeppelin<small>Rock</small></li><li>Sade <small>R&B</small></li><li>Kendrick Lamar <small>Rap</small></li></ul></div>
-      <div class="col"><h3>Books</h3><ul>
-        <li>Animal Farm <small>George Orwell</small></li><li>1984 <small>George Orwell</small></li><li>Five Survive <small>Holly Jackson</small></li><li>Murder on the Orient Express <small>Agatha Christie</small></li></ul></div>
-      <div class="col"><h3>Films</h3><ul>
-        <li>Dune I and II <small>Villeneuve</small></li><li>Project Hail Mary <small>Lord & Miller</small></li><li>Forrest Gump <small>Zemeckis</small></li><li>Odyssey <small>Nolan</small></li></ul></div>
+  <!-- culture -->
+  <section class="sec" id="culture" data-name="Culture" data-kf="5">
+    <div class="wrap">
+      <header class="head rv"><span class="mono dim">06</span><h2>Outside the code</h2></header>
+      <div class="cols">
+        <div class="rv"><h3>Music</h3><ul><li>Pink Floyd <small>Rock</small></li><li>Led Zeppelin <small>Rock</small></li><li>Sade <small>R&amp;B</small></li><li>Kendrick Lamar <small>Rap</small></li></ul></div>
+        <div class="rv"><h3>Books</h3><ul><li>Animal Farm <small>Orwell</small></li><li>1984 <small>Orwell</small></li><li>Five Survive <small>H. Jackson</small></li><li>Orient Express <small>Christie</small></li></ul></div>
+        <div class="rv"><h3>Films</h3><ul><li>Dune I &amp; II <small>Villeneuve</small></li><li>Project Hail Mary <small>Lord &amp; Miller</small></li><li>Forrest Gump <small>Zemeckis</small></li><li>The Odyssey <small>Nolan</small></li></ul></div>
+      </div>
     </div>
   </section>
 
-  <!-- 4 -->
-  <section class="scene end" data-name="Now">
-    <div class="now">
-      <div><span class="mono">Building</span>This website, a quantum programming compiler and robustness for a calorimeter</div>
-      <div><span class="mono">Listening to</span>Pigs on the Wing (Three different ones) - Pink Floyd</div>
-      <div><span class="mono">Reading</span>Animal Farm</div>
+  <!-- now + contact -->
+  <section class="end" id="contact" data-name="Contact" data-kf="6">
+    <div class="now rv">
+      <div><span class="mono dim">Building</span>A quantum programming compiler, and robustness work for a calorimeter</div>
+      <div><span class="mono dim">Listening to</span>Pigs on the Wing — Pink Floyd</div>
+      <div><span class="mono dim">Reading</span>Animal Farm</div>
     </div>
-    <a class="mail" href="mailto:hello@example.com">Say hi ↗</a>
-    <div class="foot mono"><span>hello@example.com</span><a href="#">GitHub ↗</a><a href="#">LinkedIn ↗</a><span>© 2026</span></div>
+    <a class="mail rv" href="mailto:hello@example.com"><span class="mask"><span>Say hi ↗</span></span></a>
+    <div class="foot mono rv"><span>hello@example.com</span><a href="#">GitHub ↗</a><a href="#">LinkedIn ↗</a><a href="#">CV ↗</a><span class="sp dim">© <span id="year">2026</span> João Relvas</span></div>
   </section>
-  </main>
-</div>
-
-<div class="loader" id="loader"><span id="count">000</span></div>
+</main>
 
 <script src="gl.js"></script>
-<script>
-/* ---------- split hero letters ---------- */
-let k = 0;
-document.querySelectorAll('[data-split]').forEach((el) => {
-  // words stay whole (nowrap) so lines never break mid-word; letters animate individually
-  el.innerHTML = el.textContent.split(' ').map((w) => `<span class="w">${[...w].map((c) => `<span class="ch" style="--i:${k++}">${c}</span>`).join('')}</span>`).join(' ');
-});
-
-/* ---------- shader: grain v2 look, driven by scroll "keyframes" (always monochrome) ---------- */
-const s = Shader(document.getElementById('c'), `
-uniform float u_zoom, u_warp, u_ht, u_inv, u_seed, u_drift, u_calm, u_dim, u_col;
-vec3 plasma(float h){
-  vec3 c = mix(vec3(.05,.015,.12), vec3(.42,.1,.62), smoothstep(0.,.3,h));
-  c = mix(c, vec3(.82,.19,.42), smoothstep(.3,.55,h));
-  c = mix(c, vec3(1.,.6,.19), smoothstep(.55,.8,h));
-  return mix(c, vec3(1.,.95,.62), smoothstep(.8,1.,h));
-}
-void main(){
-  vec2 uv = gl_FragCoord.xy / u_res;
-  float asp = u_res.x / u_res.y;
-  vec2 p = (gl_FragCoord.xy - .5 * u_res) / u_res.y * u_zoom;
-  vec2 m = (u_mouse - .5) * vec2(asp, 1.) * u_zoom;
-  float t = u_time * .1;
-
-  vec2 q = p + u_warp * vec2(snoise(vec3(p * 1.1, t)), snoise(vec3(p * 1.1 + 7.3, t)));
-  vec2 dm = p - m;
-  q -= dm * (.55 + u_vel) * exp(-dot(dm, dm) * 3.5);           // light is pulled toward the cursor
-  q.y += u_drift;                                              // scrolling drags the field upward
-
-  float n  = fbm(vec3(q * .85, t * 1.2 + u_seed));
-  float sw = snoise(vec3(q.x * .9 - q.y * .7 + t, q.y * .5, t * .7 + u_seed));
-  float v  = smoothstep(-.05, .55, n + .18);
-  v = max(v, smoothstep(.25, .95, sw) * .95);
-  v = clamp(v + u_click * .25 * exp(-dot(dm, dm) * 2.), 0., 1.);
-
-  // reading mode: light + grain live in the corners, the middle (where the text is) stays clean
-  vec2 d2 = abs(uv - .5);
-  float cmNew = pow(smoothstep(.04, .4, d2.x) * smoothstep(.03, .38, d2.y), .7);
-  float cmOld = pow(smoothstep(.1, .5, d2.x) * smoothstep(.08, .5, d2.y), .7);
-  float cm = mix(cmNew, cmOld, u_ht);                            // research (halftone) keeps its original clean centre
-  v *= mix(1., cm, u_calm) * u_dim;                              // u_dim < 1: weaker light behind full-width text
-  float quiet = u_calm * (1. - cm);
-
-  float grain = hash12(gl_FragCoord.xy + fract(u_time * 13.) * 517.);
-  vec2 cell = fract(gl_FragCoord.xy / 2.6) - .5;
-  float screen = 1. - smoothstep(.15, .5, length(cell));
-  float g = v * mix(1., .72 + .38 * screen, .55) + (grain - .5) * (.28 + .25 * v) * (1. - .8 * quiet);
-  g = mix(g, smoothstep(.2, .8, g), .65);                      // push away from mid-grey so the type stays readable
-
-  float hs = 7. * (u_res.y / 900.) + 3.;                       // halftone press
-  float dist = length(fract(rot(.38) * gl_FragCoord.xy / hs) - .5);
-  float ht = smoothstep(dist - .08, dist + .02, sqrt(v) * .72) * .95 * smoothstep(.02, .12, v) + (grain - .5) * .1 * (1. - quiet);   // no stray dots where the light is off
-  g = mix(g, ht, u_ht);
-
-  float dust = step(.9982, hash12(floor(gl_FragCoord.xy / 1.6) + floor(u_time * 10.)));
-  g += dust * .7 * (1. - v) * (1. - u_inv) * (1. - .9 * quiet);
-  g = mix(g, 1. - g, u_inv * (1. - u_col));                                   // white world (scene 3)
-  vec3 col = mix(vec3(g) * vec3(.92, .97, .94), plasma(clamp(g, 0., 1.)), u_col);
-  col *= 1. - .5 * dot(uv - .5, uv - .5);
-  gl_FragColor = vec4(col, 1.);
-}`, { uniforms: { u_zoom: 1, u_warp: .28, u_ht: 0, u_inv: 0, u_seed: 0, u_drift: 0, u_calm: 0, u_dim: 1, u_col: 0 }, dpr: 1, ease: .08 });
-
-// one keyframe per scene
-const KF = [   // same order as the sections in the HTML
-  { u_zoom: 1.0, u_warp: .28, u_ht: 0, u_inv: 0, u_calm: 0, u_dim: 1 },    // 0 intro   — soft light
-  { u_zoom: 1.5, u_warp: .5,  u_ht: 0, u_inv: 0, u_calm: .8, u_dim: 1 },    // 1 projects — closer, busier
-  { u_zoom: 1.8, u_warp: .55, u_ht: 0, u_inv: 0, u_calm: 1, u_dim: .65 },    // 2 skills
-  { u_zoom: 1.3, u_warp: .4,  u_ht: 0, u_inv: 0, u_calm: 1, u_dim: .65 },   // 3 education
-  { u_zoom: 1.7, u_warp: .6,  u_ht: 0, u_inv: 0, u_calm: 1, u_dim: .65 },    // 4 experience
-  { u_zoom: 2.2, u_warp: .7,  u_ht: 1, u_inv: 0, u_calm: 1, u_dim: .4 },    // 5 research — halftone print
-  { u_zoom: .8,  u_warp: .35, u_ht: 0, u_inv: 1, u_calm: 1, u_dim: 1 },    // 6 culture  — inverted, white world
-  { u_zoom: 1.1, u_warp: .2,  u_ht: 0, u_inv: 0, u_calm: .85, u_dim: 1 },    // 7 now      — calm
-];
-const B = [0, .08, .34, .44, .53, .63, .75, .88, 1];   // scroll-progress boundaries of each scene
-const N = KF.length, W = .02;
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;                         // W = half-width of the cross-fade
-const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-
-/* ---------- elements ---------- */
-const scenes = [...document.querySelectorAll('.scene')];
-const titlesEl = document.createElement('div'); titlesEl.id = 'titles'; document.body.appendChild(titlesEl);
-const titles = scenes.map((sc) => { const h = sc.querySelector('h2.k'); if (h) titlesEl.appendChild(h); return h; });
-const projs = [...document.querySelectorAll('.proj')];
-/* research: an indexed list. >>> EDIT HERE: [title, tag] per line; rows are built automatically. */
-const INTERESTS = [
-  ['Quantum computing', 'Physics'],
-  ['GPU & low-level optimizations', 'Systems'],
-  ['Particle physics software', 'Physics'],
-  ['Biology software', 'Life sciences'],
-];
-const rlist = document.getElementById('rlist');
-rlist.innerHTML = INTERESTS.map(([t, g], i) => `<li class="row"><span class="mono">${String(i + 1).padStart(2, '0')}</span><h3>${t}</h3><span class="mono tag">${g}</span></li>`).join('');
-const words = [...rlist.children];
-
-const groups = scenes.map((sc) => [...sc.querySelectorAll('.col')]);     // staggered reveal items per scene
-const iProj = scenes.findIndex((sc) => sc.dataset.name === 'Projects'), iRes = scenes.findIndex((sc) => sc.dataset.name === 'Research');
-scenes.forEach((sc) => sc.setAttribute('aria-label', sc.dataset.name));
-const label = document.getElementById('label'), bar = document.getElementById('bar'), nav = document.getElementById('nav');
-
-nav.innerHTML = scenes.map((el, i) => `<a href="#" data-i="${i}"><span>${el.dataset.name}</span><i></i></a>`).join('');
-const dots = [...nav.children];
-/* ---------- snap: scrolling jumps between "pages" (a page = a scene, or one project / the research list) ---------- */
-const LOCAL = { Intro: [0], Projects: [.125, .375, .625, .875], Research: [.85] };   // where inside a scene each stop sits (default .65 = everything revealed)
-const stops = scenes.flatMap((sc, i) => (LOCAL[sc.dataset.name] || [.65]).map((l) => ({ i, p: B[i] + l * (B[i + 1] - B[i]) })));
-const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
-const nearest = () => { const p = scrollY / (maxScroll() || 1); let b = 0; stops.forEach((st, k) => { if (Math.abs(st.p - p) < Math.abs(stops[b].p - p)) b = k; }); return b; };
-let snapping = false, lockUntil = 0;
-function snapTo(k) {
-  k = Math.max(0, Math.min(stops.length - 1, k));
-  const from = scrollY, to = Math.round(stops[k].p * maxScroll());
-  if (Math.abs(to - from) < 2) return;
-  if (reduceMotion) { scrollTo(0, to); return; }
-  const t0 = performance.now(), D = 750; snapping = true;
-  (function step(now) {
-    const t = Math.min(1, (now - t0) / D), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    scrollTo(0, from + (to - from) * e);
-    if (t < 1) requestAnimationFrame(step); else { snapping = false; lockUntil = performance.now() + 300; }
-  })(t0);
-}
-const goto = (i) => snapTo(stops.findIndex((st) => st.i === i));
-addEventListener('wheel', (e) => {
-  if (e.ctrlKey) return;                                   // pinch-zoom
-  e.preventDefault();
-  if (snapping || performance.now() < lockUntil || Math.abs(e.deltaY) < 4) return;
-  snapTo(nearest() + (e.deltaY > 0 ? 1 : -1));
-}, { passive: false });
-addEventListener('keydown', (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-  const d = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
-  if (d) { e.preventDefault(); if (!snapping) snapTo(nearest() + d); }
-  else if (e.key === 'Home') { e.preventDefault(); snapTo(0); } else if (e.key === 'End') { e.preventDefault(); snapTo(stops.length - 1); }
-});
-let idle; addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => { if (!snapping) snapTo(nearest()); }, 140); }, { passive: true });   // touch / scrollbar drag: settle on the closest page
-dots.forEach((d, i) => d.addEventListener('click', (e) => { e.preventDefault(); goto(i); }));
-document.getElementById('skip').addEventListener('click', (e) => { e.preventDefault(); goto(N - 1); });
-document.getElementById('home').addEventListener('click', (e) => { e.preventDefault(); goto(0); });
-
-/* ---------- add colour: plasma theme toggle ---------- */
-let colour = false;
-const cbtn = document.getElementById('colour');
-cbtn.addEventListener('click', () => { colour = !colour; document.body.classList.toggle('tinted', colour); cbtn.textContent = colour ? '− Remove colour' : '+ Add colour'; cbtn.setAttribute('aria-pressed', colour); });
-
-/* ---------- main loop: scroll progress -> everything ---------- */
-let lastCur = -1;
-let pl = 0;                                            // smoothed progress
-function frame() {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  const p = max > 0 ? scrollY / max : 0;
-  pl += (p - pl) * .12;
-
-  // scene visibility (cross-fade) + keyframe blend
-  const vis = KF.map((_, i) => (i === 0 ? 1 : ss(B[i] - W, B[i] + W, pl)) * (i === N - 1 ? 1 : 1 - ss(B[i + 1] - W, B[i + 1] + W, pl)));
-  const tot = vis.reduce((a, b) => a + b, 0) || 1;
-  let cur = 0;
-  vis.forEach((v, i) => { if (v > vis[cur]) cur = i; });
-
-  scenes.forEach((el, i) => {
-    const dir = pl < (B[i] + B[i + 1]) / 2 ? 1 : -1;   // enters from below, leaves upward
-    const o = vis[i].toFixed(3);
-    if (el._o !== o) {                                  // only touch the DOM when this scene actually changed
-      el._o = o;
-      el.style.opacity = o;
-      el.style.transform = reduceMotion ? 'none' : `translateY(${(1 - vis[i]) * 60 * dir}px) scale(${1 - (1 - vis[i]) * .03})`;
-      el.style.visibility = vis[i] < .002 ? 'hidden' : 'visible';   // fully hidden scenes cost nothing to paint
-      el.style.pointerEvents = vis[i] > .5 ? 'auto' : 'none';
-      const off = vis[i] <= .5; if (el.inert !== off) el.inert = off;      // hidden scenes: no tab stops, not read out
-      if (titles[i]) titles[i].style.opacity = o;
-    }
-  });
-
-  for (const key of Object.keys(KF[0])) s.to(key, KF.reduce((a, kf, i) => a + kf[key] * vis[i], 0) / tot);
-  s.to('u_col', colour ? 1 : 0);
-  s.to('u_seed', pl * 14);                             // field evolves as you scroll
-  s.to('u_drift', pl * 3.5);
-
-  // local progress inside each scene drives its internals
-  const local = (i) => Math.min(1, Math.max(0, (pl - B[i]) / (B[i + 1] - B[i])));
-  const pi = Math.min(projs.length - 1, Math.floor(local(iProj) * projs.length * .999));
-  projs.forEach((el, i) => { el.classList.toggle('on', i === pi); el.classList.toggle('past', i < pi); });
-  const t2 = local(iRes);   words.forEach((el, i) => el.classList.toggle('on', t2 > .08 + (i / words.length) * .72));
-  groups.forEach((g, i) => { if (g.length) { const t = local(i); g.forEach((el, j) => el.classList.toggle('on', t > .02 + j * (.34 / g.length))); } });
-
-  if (cur !== lastCur) {
-    lastCur = cur;
-    label.textContent = String(cur + 1).padStart(2, '0') + ' / ' + scenes[cur].dataset.name;
-    dots.forEach((d, i) => { d.classList.toggle('on', i === cur); if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
-  }
-  bar.style.transform = `scaleX(${pl})`;
-  requestAnimationFrame(frame);
-}
-frame();
-
-/* ---------- grain-in: text condenses out of film noise (threshold on animated noise) ---------- */
-function startGrain() {
-  const els = [[document.querySelector('.hero .name'), 'gi1', 0], [document.querySelector('.hero .quote'), 'gi2', 1.3]];
-  // last feFuncA = the reveal threshold; first feTurbulence = fine film grain
-  const fx = els.map(([, id]) => { const f = document.getElementById(id); return [[...f.querySelectorAll('feFuncA')].pop(), f.querySelector('feTurbulence')]; });
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const t0 = performance.now(), DUR = 3.4;
-  (function step(now) {
-    const t = (now - t0) / 1000; let alive = false;
-    els.forEach(([el, , delay], i) => {
-      if (el.dataset.done) return;
-      const p = reduce ? 1 : Math.min(1, Math.max(0, (t - delay) / DUR));
-      const ss = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
-      const e = reduce ? 1 : (ss(p * 3) + ss(p * 3 - 1) + ss(p * 3 - 2)) / 3;   // three waves of grain rolling across
-      if (p >= 1) { el.style.filter = 'none'; el.dataset.done = 1; return; }
-      alive = true;
-      fx[i][0].setAttribute('intercept', (-38 * (1 - e)).toFixed(2));       // -38: nothing visible ... 0: everything solid
-      fx[i][1].setAttribute('seed', String(1 + Math.floor(t * 24) % 97 + i * 7));   // noise crawls like real grain
-    });
-    if (alive) requestAnimationFrame(step);
-  })(t0);
-}
-
-/* ---------- loader + clock ---------- */
-const count = document.getElementById('count'), t0 = performance.now();
-(function step(now) {
-  const p = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - p, 3);
-  count.textContent = String(Math.round(e * 100)).padStart(3, '0');
-  if (p < 1) requestAnimationFrame(step); else document.body.classList.add('ready'); startGrain();
-})(t0);
-const clock = document.getElementById('clock');
-setInterval(() => { clock.textContent = 'LIS ' + new Date().toLocaleTimeString('en-GB', { hour12: false }); }, 1000);
-</script>
+<script src="main.js"></script>
 </body>
 </html>

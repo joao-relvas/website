@@ -133,7 +133,7 @@ mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
     const t0 = performance.now();
     let last = t0, time = 0;
     function frame(now) {
-      const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;   // rAF time can precede t0 on the first frame
       time += dt * (reduce ? 0.15 : 1) * (state.uniforms.__speed || 1);
       const k = 1 - Math.pow(1 - (opts.ease || 0.06), dt * 60);
       const dx = state.mouse[0] - state.smooth[0], dy = state.mouse[1] - state.smooth[1];
